@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#080808">
+  <meta name="portfolio-id" content="apw-code-track">
+  <meta name="description" content="Halaman tidak ditemukan. Temukan jalan kembali ke portofolio Abdilah Panca Wiradhika.">
+  <title>Halaman tidak ditemukan — Abdilah Panca Wiradhika</title>
+  <style>
+    :root{color-scheme:dark;--bg:#080808;--surface:#121212;--ink:#F4F4F1;--muted:#B3B3B3;--line:#36382E;--accent:#C6FF00;--button-ink:#080808;font-family:Arial,Helvetica,sans-serif}
+    :root[data-theme="light"]{color-scheme:light;--bg:#F2F2EB;--surface:#FFF;--ink:#171913;--muted:#52564A;--line:#B8BDB0;--accent:#3E5900;--button-ink:#FFF}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);min-height:100svh;display:grid;place-items:center;padding:clamp(1.25rem,5vw,5rem)}
+    main{width:100%;max-width:48rem;position:relative;padding-block:2rem}.brand{font-size:1.2rem;font-weight:800;letter-spacing:-.06em}.brand span{color:var(--accent)}
+    .eyebrow{margin-top:3.5rem;color:var(--muted);font: .875rem ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.12em}.number{margin:0;color:var(--accent);font-size:clamp(6rem,24vw,12rem);font-weight:800;line-height:.95;letter-spacing:-.07em}
+    h1{font-size:clamp(1.85rem,5vw,3.1rem);line-height:1.13;letter-spacing:-.04em;max-width:18ch;margin:1.5rem 0}p{color:var(--muted);line-height:1.7;max-width:47ch;font-size:1rem}
+    .actions{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:2rem}a,button{font:inherit}a{color:var(--accent);text-underline-offset:.25em;overflow-wrap:anywhere}.button{border:1px solid var(--line);border-radius:.6rem;padding:.9rem 1.2rem;min-height:3rem;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:700;cursor:pointer;background:var(--surface);color:var(--ink)}
+    .button.primary{background:var(--accent);color:var(--button-ink);border-color:transparent}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:5px}.hint{font-size:.875rem;margin-top:1rem}details{margin-top:2rem;border-top:1px solid var(--line);padding-top:1rem}summary{cursor:pointer;min-height:2.75rem;line-height:1.5}ul{padding-left:1.25rem}li{margin:.75rem 0}[hidden]{display:none!important}.rule{height:1px;background:var(--line);margin-top:3.5rem}footer{margin-top:1.5rem;color:var(--muted);font-size:.875rem;line-height:1.6}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand" aria-label="APW, Code kali Track">APW<span> / </span>CODE × TRACK</div>
+    <p class="eyebrow">SEBUAH PERSIMPANGAN</p>
+    <div class="number" aria-hidden="true">404</div>
+    <h1>Sepertinya kita keluar lintasan.</h1>
+    <p>Halaman yang kamu cari tidak ditemukan. Mari kembali menjelajahi karya dan perjalanan saya.</p>
+    <div class="actions">
+      <a class="button primary" id="home-link" href="/">Buka beranda domain</a>
+      <button class="button" id="go-back" type="button" hidden>Kembali ke halaman sebelumnya</button>
+    </div>
+    <p class="hint" id="home-status" role="status">Kamu juga dapat memeriksa kembali alamat halaman.</p>
+    <details id="nearby-pages" hidden>
+      <summary>Jelajahi halaman terdekat</summary>
+      <ul id="ancestor-links"></ul>
+    </details>
+    <noscript><p class="hint">Tautan utama membuka halaman awal domain ini. Gunakan riwayat peramban untuk kembali ke halaman sebelumnya.</p></noscript>
+    <div class="rule" aria-hidden="true"></div>
+    <footer>Abdilah Panca Wiradhika<br>Mahasiswa Sistem Informasi × Atlet atletik</footer>
+  </main>
+  <script>
+    (() => {
+      // Setelah alamat deployment diketahui, isi "/nama-repository/" atau "/".
+      // null mencari beranda dengan identitas yang sesuai, tanpa menebak nama repository.
+      const SITE_BASE_PATH = null;
+      const root = document.documentElement;
+      try {
+        const theme = localStorage.getItem('apw-theme');
+        if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
+      } catch { /* Halaman tetap dapat digunakan ketika penyimpanan diblokir. */ }
+      const homeLink = document.getElementById('home-link');
+      const status = document.getElementById('home-status');
+      const useHome = (url) => {
+        homeLink.href = url.href;
+        homeLink.textContent = 'Kembali ke portofolio';
+        status.textContent = 'Temukan karya, cerita, dan perjalanan di halaman utama.';
+      };
+      try {
+        const referrer = document.referrer ? new URL(document.referrer) : null;
+        if (referrer?.origin === location.origin && history.length > 1) {
+          const back = document.getElementById('go-back');
+          back.hidden = false;
+          back.addEventListener('click', () => history.back());
+        }
+      } catch { /* Referrer bersifat opsional. */ }
+      if (!/^https?:$/.test(location.protocol)) return;
+      if (typeof SITE_BASE_PATH === 'string' && /^\/(?!\/)/.test(SITE_BASE_PATH)) {
+        const base = new URL(SITE_BASE_PATH.endsWith('/') ? SITE_BASE_PATH : `${SITE_BASE_PATH}/`, location.origin);
+        if (base.origin === location.origin) {
+          useHome(new URL('index.html', base));
+          return;
+        }
+      }
+      const pathname = location.pathname;
+      let directory = pathname.endsWith('/') ? pathname : pathname.slice(0, pathname.lastIndexOf('/') + 1);
+      const candidates = [];
+      while (directory) {
+        candidates.push(new URL(`${directory}index.html`, location.origin));
+        if (directory === '/') break;
+        directory = directory.slice(0, directory.slice(0, -1).lastIndexOf('/') + 1) || '/';
+      }
+      // Batasi pemeriksaan pada URL yang sangat dalam; beranda domain tetap ikut diperiksa.
+      const limited = candidates.length > 12 ? [...candidates.slice(0, 11), new URL('/index.html', location.origin)] : candidates;
+      const list = document.getElementById('ancestor-links');
+      for (const url of limited) {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = url.href;
+        link.textContent = url.pathname;
+        item.append(link);
+        list.append(item);
+      }
+      document.getElementById('nearby-pages').hidden = limited.length === 0;
+      async function locateHome() {
+        for (const url of limited) {
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 1800);
+          try {
+            const response = await fetch(url, { credentials: 'same-origin', cache: 'no-cache', signal: controller.signal });
+            if (!response.ok || new URL(response.url).origin !== location.origin) continue;
+            const source = await response.text();
+            const page = new DOMParser().parseFromString(source, 'text/html');
+            const identity = page.querySelector('meta[name="portfolio-id"]')?.content;
+            if (identity === 'apw-code-track' && page.body?.dataset.page === 'home') {
+              useHome(url);
+              return;
+            }
+          } catch { /* Coba direktori induk berikutnya ketika halaman tidak tersedia. */ }
+          finally { clearTimeout(timeout); }
+        }
+      }
+      locateHome();
+    })();
+  </script>
+</body>
+</html>
