@@ -2,8 +2,8 @@
 export const siteConfig = {
   "name": "Abdilah Panca Wiradhika",
   "email": "pancawira1140@gmail.com",
-  "photo": "assets/images/profile/profile.webp",
-  "cv": "assets/images/cv.jpg",
+  "photo": "assets/images/profile/profile.webp?v=39eba6da0564",
+  "cv": "assets/images/cv.jpg?v=45de8799f1be",
   "socials": {
     "github": "",
     "linkedin": "Abdilah Panca Wiradhika",
@@ -115,7 +115,7 @@ export const certificates = [
     "issuer": "IBM melalui Coursera",
     "date": "2025-07-16",
     "dateLabel": "16 Juli 2025",
-    "image": "assets/images/certificate-ibm.jpg",
+    "image": "assets/images/certificate-ibm.jpg?v=6c0de44b665d",
     "verifyUrl": "https://coursera.org/verify/K490E6KMTGVM",
     "description": "Kursus pengantar perangkat keamanan siber dan serangan siber, melalui Coursera.",
     "shortIssuer": "IBM · COURSERA"
@@ -126,7 +126,7 @@ export const certificates = [
     "issuer": "HMSI Universitas Bakrie",
     "date": "2026-04-16",
     "dateLabel": "16 April 2026",
-    "image": "assets/images/certificate-generator.jpg",
+    "image": "assets/images/certificate-generator.jpg?v=3ec1381ce40a",
     "verifyUrl": "",
     "description": "“Data-Driven Decision Making in Business Transformation”, HMSI Universitas Bakrie.",
     "shortIssuer": "HMSI · BAKRIE"
@@ -137,7 +137,7 @@ export const certificates = [
     "issuer": "HMSI Universitas Bakrie",
     "date": "2026-04-02",
     "dateLabel": "2 April 2026",
-    "image": "assets/images/certificate-forsa.jpg",
+    "image": "assets/images/certificate-forsa.jpg?v=fee4e553e816",
     "verifyUrl": "",
     "description": "“Berbagi Pengalaman: Dari Kampus ke Dunia Nyata”, HMSI Universitas Bakrie.",
     "shortIssuer": "HMSI · BAKRIE"

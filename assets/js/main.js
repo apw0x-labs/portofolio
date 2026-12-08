@@ -8,6 +8,7 @@ import { initContact } from './contact.js';
 import { initGallery } from './editorial.js';
 import { initVisualLab } from './visual-lab.js';
 import { initPersonal } from './personal.js';
+import { initStudio } from './studio.js';
 
 const features = [
   ['preferences', initPreferences],
@@ -20,6 +21,7 @@ const features = [
   ['visual lab', initVisualLab],
   ['native gallery', initGallery],
   ['personal gallery and portrait', initPersonal],
+  ['studio interactions', initStudio],
 ];
 
 features.forEach(([name, initialize]) => {

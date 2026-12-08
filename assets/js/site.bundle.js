@@ -7,8 +7,8 @@ modules['data']=(()=>{
 const siteConfig = {
   "name": "Abdilah Panca Wiradhika",
   "email": "pancawira1140@gmail.com",
-  "photo": "assets/images/profile/profile.webp",
-  "cv": "assets/images/cv.jpg",
+  "photo": "assets/images/profile/profile.webp?v=39eba6da0564",
+  "cv": "assets/images/cv.jpg?v=45de8799f1be",
   "socials": {
     "github": "",
     "linkedin": "Abdilah Panca Wiradhika",
@@ -120,7 +120,7 @@ const certificates = [
     "issuer": "IBM melalui Coursera",
     "date": "2025-07-16",
     "dateLabel": "16 Juli 2025",
-    "image": "assets/images/certificate-ibm.jpg",
+    "image": "assets/images/certificate-ibm.jpg?v=6c0de44b665d",
     "verifyUrl": "https://coursera.org/verify/K490E6KMTGVM",
     "description": "Kursus pengantar perangkat keamanan siber dan serangan siber, melalui Coursera.",
     "shortIssuer": "IBM · COURSERA"
@@ -131,7 +131,7 @@ const certificates = [
     "issuer": "HMSI Universitas Bakrie",
     "date": "2026-04-16",
     "dateLabel": "16 April 2026",
-    "image": "assets/images/certificate-generator.jpg",
+    "image": "assets/images/certificate-generator.jpg?v=3ec1381ce40a",
     "verifyUrl": "",
     "description": "“Data-Driven Decision Making in Business Transformation”, HMSI Universitas Bakrie.",
     "shortIssuer": "HMSI · BAKRIE"
@@ -142,7 +142,7 @@ const certificates = [
     "issuer": "HMSI Universitas Bakrie",
     "date": "2026-04-02",
     "dateLabel": "2 April 2026",
-    "image": "assets/images/certificate-forsa.jpg",
+    "image": "assets/images/certificate-forsa.jpg?v=fee4e553e816",
     "verifyUrl": "",
     "description": "“Berbagi Pengalaman: Dari Kampus ke Dunia Nyata”, HMSI Universitas Bakrie.",
     "shortIssuer": "HMSI · BAKRIE"
@@ -1081,7 +1081,7 @@ function initGallery(){
 const gallery=document.querySelector('.certificate-grid');
 if(gallery){
  gallery.classList.add('native-gallery');
- const nav=document.createElement('div');nav.className='gallery-controls';nav.innerHTML='<span class="gallery-help">Geser untuk melihat sertifikat</span><button class="button button-secondary gallery-prev" type="button" aria-label="Sertifikat sebelumnya">←</button><button class="button button-secondary gallery-next" type="button" aria-label="Sertifikat berikutnya">→</button>';gallery.after(nav);
+ const nav=document.createElement('div');nav.className='gallery-controls';nav.innerHTML='<span class="gallery-help">Geser untuk melihat sertifikat</span><button class="button button-secondary gallery-prev" type="button" aria-label="Sertifikat sebelumnya">Sebelumnya</button><button class="button button-secondary gallery-next" type="button" aria-label="Sertifikat berikutnya">Berikutnya</button>';gallery.after(nav);
  const prev=nav.querySelector('.gallery-prev'),next=nav.querySelector('.gallery-next');
  const sync=()=>{if(gallery.dataset.swiperReady==='true')return;prev.disabled=gallery.scrollLeft<=2;next.disabled=gallery.scrollLeft+gallery.clientWidth>=gallery.scrollWidth-2;nav.hidden=gallery.scrollWidth<=gallery.clientWidth+2;};
  const slide=direction=>{if(gallery.dataset.swiperReady==='true')return;const item=gallery.querySelector('.certificate-card');gallery.scrollBy({left:direction*((item?.getBoundingClientRect().width||gallery.clientWidth)+16),behavior:reduced()?'instant':'smooth'});};
@@ -1093,137 +1093,129 @@ if(gallery){
 return {initGallery};
 })();
 modules['visual-lab']=(()=>{
-// Procedural local artwork: no imports, textures, WebGL, or network dependency.
+// Local, transparent canvas artwork. The portrait remains an untouched image.
 function initVisualLab() {
   const stage = document.querySelector('#motion-stage');
   const canvas = stage?.querySelector('#motion-canvas');
-  if (!stage || !canvas) return;
+  if (!stage || !canvas || stage.dataset.visualInitialized) return;
+  let ctx;
+  try { ctx = canvas.getContext('2d', { alpha: true }); } catch { return; }
+  if (!ctx) return;
+  stage.dataset.visualInitialized = 'true';
   const root = document.documentElement;
-  const ctx = canvas.getContext('2d', { alpha: true });
-  if (!ctx) return; // CSS/SVG fallback is already animated.
   const controls = stage.querySelector('[data-visual-controls]');
   const buttons = [...stage.querySelectorAll('[data-visual]')];
   const system = matchMedia('(prefers-reduced-motion: reduce)');
+  const fine = matchMedia('(hover: hover) and (pointer: fine)');
   const reduced = () => root.dataset.reducedMotion === 'true' || system.matches;
   const TAU = Math.PI * 2;
-  let width = 0, height = 0, raf = 0, last = 0, time = 0;
+  let width = 0, height = 0, raf = 0, last = 0, time = .7, lost = false;
   let visible = true, mode = 0, blend = 0, mx = 0, my = 0, px = 0, py = 0;
-  const lerp = (a,b,k) => a + (b-a)*k;
-  const project = (x,y,z,angleX,angleY,angleZ=0) => {
-    const cy=Math.cos(angleY), sy=Math.sin(angleY), cx=Math.cos(angleX), sx=Math.sin(angleX), cz=Math.cos(angleZ), sz=Math.sin(angleZ);
-    let a=x*cy+z*sy, c=-x*sy+z*cy;
-    let b=y*cx-c*sx; c=y*sx+c*cx;
-    const q=a*cz-b*sz, r=a*sz+b*cz, scale=Math.min(width,height)*.178 * 5.6/(5.6-c);
-    return { x:width/2+q*scale, y:height*.48+r*scale, z:c };
+  const color = alpha => `rgba(${root.dataset.theme === 'light' ? '79,103,13' : '198,255,0'},${alpha})`;
+  const stroke = (points, ink, weight = 1) => {
+    ctx.beginPath(); points.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+    ctx.strokeStyle = ink; ctx.lineWidth = weight; ctx.stroke();
   };
-  const line = (points,color,w=1,close=false) => {
-    if (!points.length) return;
-    ctx.beginPath(); ctx.moveTo(points[0].x,points[0].y);
-    for(let i=1;i<points.length;i++) ctx.lineTo(points[i].x,points[i].y);
-    if(close)ctx.closePath(); ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke();
-  };
-  const dot = (p,r,color) => { ctx.beginPath();ctx.arc(p.x,p.y,r,0,TAU);ctx.fillStyle=color;ctx.fill(); };
-  function track(t,opacity) {
-    if(opacity<.005)return;
-    ctx.save();ctx.globalAlpha=opacity;
-    const rx=.62+Math.sin(t*.54)*.27+py*.43, ry=t*.33+px*.72, rz=-.32+Math.sin(t*.37)*.12;
-    const path = (a,lane) => {
-      const rad=1.5+.48*Math.cos(a*3), bank=.65*Math.sin(a*3+.4), u=(lane-4)*.095;
-      return project((rad+u*Math.cos(bank))*Math.cos(a*2),(rad+u*Math.cos(bank))*Math.sin(a*2),.65*Math.sin(3*a)+u*Math.sin(bank),rx,ry,rz);
+  function track(opacity) {
+    if (opacity < .005) return;
+    ctx.save(); ctx.globalAlpha = opacity;
+    const angle = -.43 + Math.sin(time * .19) * .025 + px * .025;
+    const c = Math.cos(angle), s = Math.sin(angle);
+    const point = (a, lane) => {
+      const x = Math.cos(a) * width * (.39 + lane * .035);
+      const y = Math.sin(a) * height * (.235 + lane * .025);
+      return { x: width * .51 + x * c - y * s + px * 9, y: height * .48 + x * s + y * c + py * 9 };
     };
-    // Draw the ribbon as small depth-sorted quads for dimensional shading.
-    const segs=144, faces=[];
-    for(let i=0;i<segs;i++){
-      const a=i/segs*TAU,b=(i+1)/segs*TAU;
-      const pts=[path(a,0),path(b,0),path(b,8),path(a,8)];
-      faces.push({pts,z:pts.reduce((sum,p)=>sum+p.z,0)/4});
+    for (let lane = 0; lane < 5; lane++) {
+      const path = Array.from({ length: 97 }, (_, i) => point(i / 96 * TAU, lane));
+      stroke(path, color(lane === 0 || lane === 4 ? .38 : .21), lane === 0 ? 1.25 : .8);
     }
-    faces.sort((a,b)=>a.z-b.z);
-    for(const {pts,z} of faces){
-      const g=Math.max(18,Math.min(68,Math.round(35+z*13)));
-      ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);pts.slice(1).forEach(p=>ctx.lineTo(p.x,p.y));ctx.closePath();ctx.fillStyle=`rgba(${Math.round(g*.66)},${g},${Math.round(g*.4)},.72)`;ctx.fill();
-    }
-    for(let l=0;l<=8;l++){
-      const pts=[];for(let i=0;i<=segs;i++)pts.push(path(i/segs*TAU,l));
-      const bright=l===0||l===4||l===8;
-      line(pts,bright?'rgba(197,255,0,.8)':'rgba(166,191,121,.44)',bright?1.65:.75,true);
-    }
-    // Moving luminous runners are decorative, not athlete tracking data.
-    for(let k=0;k<3;k++){
-      const a=t*.72+k*TAU/3, l=k===0?0:k===1?4:8;
-      const pts=[];for(let i=0;i<=30;i++)pts.push(path(a-i*.011,l));
-      ctx.save();ctx.shadowColor='#c6ff00';ctx.shadowBlur=11;line(pts,'#d5ff76',2.8);dot(pts[0],3.5,'#f1ffd0');ctx.restore();
+    // Travelling traces suggest running lanes without competing with the portrait.
+    for (let runner = 0; runner < 2; runner++) {
+      const a = time * .42 + runner * Math.PI + .6, lane = runner ? 4 : 1;
+      for (let segment = 0; segment < 14; segment++) {
+        stroke([point(a - segment * .026, lane), point(a - (segment + 1) * .026, lane)], color((1 - segment / 14) * .9), 2);
+      }
+      const head = point(a, lane);
+      ctx.beginPath(); ctx.arc(head.x, head.y, 2.4, 0, TAU); ctx.fillStyle = color(.95); ctx.fill();
     }
     ctx.restore();
   }
-  function code(t,opacity){
-    if(opacity<.005)return;
-    ctx.save();ctx.globalAlpha=opacity;
-    const n=14, coords=[], rx=.75+py*.38, ry=.3*Math.sin(t*.4)+px*.55, rz=-.28;
-    for(let j=0;j<n;j++){
-      const row=[];
-      for(let i=0;i<n;i++){
-        const x=(i-(n-1)/2)*.29,y=(j-(n-1)/2)*.29;
-        const z=.43*Math.sin(x*2.2+t*1.6)*Math.cos(y*1.8-t*.85)+.18*Math.sin((x+y)*3+t);
-        row.push(project(x,y,z,rx,ry,rz));
+  function code(opacity) {
+    if (opacity < .005) return;
+    ctx.save(); ctx.globalAlpha = opacity;
+    const n = 11, grid = [];
+    for (let j = 0; j < n; j++) {
+      const row = [];
+      for (let i = 0; i < n; i++) {
+        const x = (i - 5) * width * .085, y = (j - 5) * height * .055;
+        const wave = Math.sin(i * .62 + time * .7) * Math.cos(j * .48 - time * .38) * height * .032;
+        row.push({ x: width * .5 + x + y * .24 + px * 10, y: height * .48 + y - x * .23 + wave + py * 10 });
       }
-      coords.push(row);
+      grid.push(row);
     }
-    for(let j=0;j<n;j++){
-      line(coords[j],j%4===0?'rgba(198,255,0,.65)':'rgba(136,167,88,.35)',j%4===0?1.5:.75);
-      line(coords.map(r=>r[j]),j%4===0?'rgba(198,255,0,.65)':'rgba(136,167,88,.35)',j%4===0?1.5:.75);
+    for (let k = 0; k < n; k++) {
+      stroke(grid[k], color(k % 3 ? .18 : .32), .85);
+      stroke(grid.map(row => row[k]), color(k % 3 ? .18 : .32), .85);
     }
-    for(let j=0;j<n;j++)for(let i=0;i<n;i++){
-      const intensity=(Math.sin(i*.7+j*.6-t*2)+1)/2;
-      dot(coords[j][i],.8+intensity*1.3,`rgba(198,255,0,${.16+intensity*.74})`);
+    const scan = (time * .65) % (n - 1), col = Math.floor(scan), mix = scan - col;
+    stroke(grid.map(row => ({ x: row[col].x + (row[col + 1].x - row[col].x) * mix, y: row[col].y + (row[col + 1].y - row[col].y) * mix })), color(.7), 1.7);
+    for (let j = 0; j < n; j += 2) for (let i = 0; i < n; i += 2) {
+      ctx.beginPath(); ctx.arc(grid[j][i].x, grid[j][i].y, 1.7, 0, TAU); ctx.fillStyle = color(.5); ctx.fill();
     }
-    const col=Math.floor((t*3)%n),row=Math.floor((t*2)%n);
-    ctx.save();ctx.shadowColor='#c6ff00';ctx.shadowBlur=12;line(coords[row],'#d8ff87',2);line(coords.map(r=>r[col]),'#d8ff87',2);dot(coords[row][col],3.2,'#efffd4');ctx.restore();ctx.restore();
+    ctx.restore();
   }
-  function draw(){
-    if(!width||!height)return;
-    ctx.clearRect(0,0,width,height);
-    const glow=ctx.createRadialGradient(width*.5,height*.47,0,width*.5,height*.47,Math.min(width,height)*.48);
-    glow.addColorStop(0,'rgba(139,183,48,.12)');glow.addColorStop(1,'rgba(139,183,48,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,width,height);
-    track(time,1-blend);code(time,blend);
+  function draw() {
+    if (!width || !height || lost) return;
+    ctx.clearRect(0, 0, width, height); track(1 - blend); code(blend);
   }
-  const canRun=()=>visible&&!document.hidden&&!reduced();
-  function frame(now){
-    raf=0;if(!canRun()){last=0;return;}
-    const dt=last?Math.min((now-last)/1000,.045):0;last=now;time+=dt;
-    const smooth=1-Math.exp(-dt*7);
-    px=lerp(px,mx,smooth);py=lerp(py,my,smooth);blend=lerp(blend,mode,smooth);
-    draw();raf=requestAnimationFrame(frame);
+  const canRun = () => visible && !document.hidden && !reduced() && !lost;
+  function frame(now) {
+    raf = 0; if (!canRun()) { last = 0; return; }
+    const dt = last ? Math.min((now - last) / 1000, .05) : 0; last = now; time += dt;
+    const ease = 1 - Math.exp(-dt * 5);
+    px += (mx - px) * ease; py += (my - py) * ease; blend += (mode - blend) * ease;
+    draw(); raf = requestAnimationFrame(frame);
   }
-  function sync(){
-    if(!canRun()){cancelAnimationFrame(raf);raf=0;last=0;if(reduced()){blend=mode;px=py=mx=my=0;draw();}return;}
-    if(!raf){last=0;raf=requestAnimationFrame(frame);}
+  function sync() {
+    if (!canRun()) {
+      cancelAnimationFrame(raf); raf = last = 0;
+      if (reduced()) { blend = mode; px = py = mx = my = 0; draw(); }
+    } else if (!raf) raf = requestAnimationFrame(frame);
   }
-  function resize(){
-    const r=stage.getBoundingClientRect();width=stage.clientWidth;height=stage.clientHeight;if(!width||!height)return;
-    const dpr=Math.min(window.devicePixelRatio||1,1.65);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);draw();stage.dataset.canvasReady='true';sync();
+  function resize() {
+    width = stage.clientWidth; height = stage.clientHeight; if (!width || !height) return;
+    const dpr = Math.min(devicePixelRatio || 1, 1.5);
+    canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); draw(); stage.dataset.canvasReady = 'true'; sync();
   }
-  function setMode(name){
-    mode=name==='code'?1:0;stage.dataset.visualMode=name;
-    buttons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.visual===name)));
-    stage.querySelector('#visual-caption').textContent=mode?'CODE / GELOMBANG DATA':'TRACK / LINTASAN';
-    stage.querySelector('#visual-description').textContent=reduced()?'Visual statis · gerakan dikurangi.':'Gerakkan pointer atau sentuh visual.';
-    if(reduced()){blend=mode;draw();}else sync();
+  function setMode(name) {
+    const selected = name === 'code' ? 'code' : 'track'; mode = selected === 'code' ? 1 : 0;
+    stage.dataset.visualMode = selected;
+    buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.visual === selected)));
+    const caption = stage.querySelector('#visual-caption'), description = stage.querySelector('#visual-description');
+    if (caption) caption.textContent = mode ? 'CODE / RASA INGIN TAHU' : 'TRACK / DISIPLIN';
+    if (description) description.textContent = mode ? 'Ide kecil, kemungkinan baru.' : 'Terus bergerak. Terus bertumbuh.';
+    document.dispatchEvent(new CustomEvent('apw:visualchange', { detail: { mode: selected } }));
+    if (reduced()) { blend = mode; draw(); } else sync();
   }
-  function point(event){
-    if(reduced()||event.target.closest('button'))return;
-    const r=stage.getBoundingClientRect();mx=Math.max(-1,Math.min(1,(event.clientX-r.left)/r.width*2-1));my=Math.max(-1,Math.min(1,(event.clientY-r.top)/r.height*2-1));
-  }
-  stage.addEventListener('pointermove',point,{passive:true});stage.addEventListener('pointerdown',point,{passive:true});
-  const reset=()=>{mx=my=0;};stage.addEventListener('pointerleave',reset);stage.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')reset();});stage.addEventListener('pointercancel',reset);
-  buttons.forEach(btn=>btn.addEventListener('click',()=>setMode(btn.dataset.visual)));
-  controls.hidden=false;
-  if(typeof ResizeObserver==='function')new ResizeObserver(resize).observe(stage);else window.addEventListener('resize',resize);
-  if(typeof IntersectionObserver==='function')new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync();}).observe(stage);
-  document.addEventListener('visibilitychange',sync);
-  document.addEventListener('apw:motionchange',()=>{setMode(stage.dataset.visualMode);sync();});
-  canvas.addEventListener('contextlost',()=>{cancelAnimationFrame(raf);raf=0;delete stage.dataset.canvasReady;controls.hidden=true;});
-  resize();setMode('track');
+  stage.addEventListener('pointermove', event => {
+    if (reduced() || !fine.matches || event.pointerType !== 'mouse' || event.target.closest('button')) return;
+    const r = stage.getBoundingClientRect();
+    mx = Math.max(-1, Math.min(1, (event.clientX - r.left) / r.width * 2 - 1));
+    my = Math.max(-1, Math.min(1, (event.clientY - r.top) / r.height * 2 - 1));
+  }, { passive: true });
+  stage.addEventListener('pointerleave', () => { mx = my = 0; });
+  buttons.forEach(button => button.addEventListener('click', () => setMode(button.dataset.visual)));
+  if (controls) controls.hidden = false;
+  if (typeof ResizeObserver === 'function') new ResizeObserver(resize).observe(stage); else addEventListener('resize', resize);
+  if (typeof IntersectionObserver === 'function') new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(stage);
+  document.addEventListener('visibilitychange', sync);
+  document.addEventListener('apw:motionchange', sync); system.addEventListener('change', sync);
+  document.addEventListener('apw:themechange', draw);
+  canvas.addEventListener('contextlost', () => { lost = true; sync(); delete stage.dataset.canvasReady; if (controls) controls.hidden = true; });
+  canvas.addEventListener('contextrestored', () => { lost = false; resize(); if (controls) controls.hidden = false; });
+  resize(); setMode(stage.dataset.visualMode);
 }
 
 return {initVisualLab};
@@ -1301,6 +1293,65 @@ function initPersonal() {
 
 return {initPersonal};
 })();
+modules['studio']=(()=>{
+// Small enhancements; every section remains usable without JavaScript.
+function initStudio() {
+  const root = document.documentElement;
+  const system = matchMedia('(prefers-reduced-motion: reduce)');
+  const reduced = () => root.dataset.reducedMotion === 'true' || system.matches;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)');
+  const hero = document.querySelector('.v6-hero');
+  if (hero && !hero.dataset.studioReady) {
+    hero.dataset.studioReady = 'true';
+    const note = hero.querySelector('[data-mode-note]');
+    let pointerFrame = 0, x = 0, y = 0;
+    const reset = () => {
+      cancelAnimationFrame(pointerFrame); pointerFrame = 0;
+      ['--hero-pointer-x', '--hero-pointer-y', '--hero-focus-x', '--hero-focus-y'].forEach(key => hero.style.removeProperty(key));
+    };
+    hero.addEventListener('pointermove', event => {
+      if (reduced() || !fine.matches || event.pointerType !== 'mouse') return;
+      const r = hero.getBoundingClientRect(); x = (event.clientX - r.left) / r.width - .5; y = (event.clientY - r.top) / r.height - .5;
+      if (!pointerFrame) pointerFrame = requestAnimationFrame(() => {
+        pointerFrame = 0;
+        hero.style.setProperty('--hero-pointer-x', `${x * 16}px`); hero.style.setProperty('--hero-pointer-y', `${y * 12}px`);
+        hero.style.setProperty('--hero-focus-x', `${(x + .5) * 100}%`); hero.style.setProperty('--hero-focus-y', `${(y + .5) * 100}%`);
+      });
+    }, { passive: true });
+    hero.addEventListener('pointerleave', reset);
+    document.addEventListener('apw:motionchange', reset); system.addEventListener('change', reset); fine.addEventListener('change', reset);
+    const mode = name => {
+      hero.dataset.visualMode = name === 'code' ? 'code' : 'track';
+      if (note) note.textContent = name === 'code' ? 'Rasa ingin tahu, diterjemahkan menjadi karya.' : 'Disiplin dari lintasan, dibawa ke setiap proses.';
+    };
+    document.addEventListener('apw:visualchange', event => mode(event.detail?.mode));
+    mode(hero.querySelector('#motion-stage')?.dataset.visualMode);
+  }
+  document.querySelectorAll('.field-gallery').forEach(gallery => {
+    const strip = gallery.querySelector('.field-grid');
+    const prev = gallery.querySelector('[data-gallery-prev]'), next = gallery.querySelector('[data-gallery-next]');
+    if (!strip || !prev || !next || gallery.dataset.studioReady) return;
+    gallery.dataset.studioReady = 'true';
+    const update = () => {
+      const max = strip.scrollWidth - strip.clientWidth, overflow = max > 2;
+      prev.hidden = next.hidden = !overflow;
+      prev.disabled = !overflow || strip.scrollLeft <= 2; next.disabled = !overflow || strip.scrollLeft >= max - 2;
+    };
+    const move = direction => {
+      const frame = strip.querySelector('.field-frame');
+      const gap = parseFloat(getComputedStyle(strip).columnGap) || 0;
+      strip.scrollBy({ left: direction * ((frame?.getBoundingClientRect().width || strip.clientWidth * .85) + gap), behavior: reduced() ? 'auto' : 'smooth' });
+    };
+    prev.addEventListener('click', () => move(-1)); next.addEventListener('click', () => move(1));
+    strip.addEventListener('scroll', update, { passive: true });
+    if (typeof ResizeObserver === 'function') new ResizeObserver(update).observe(strip); else addEventListener('resize', update);
+    strip.querySelectorAll('img').forEach(image => image.addEventListener('load', update, { once: true }));
+    update();
+  });
+}
+
+return {initStudio};
+})();
 modules['main']=(()=>{
 const { initPreferences }=modules['preferences'];
 const { initNavigation }=modules['navigation'];
@@ -1312,6 +1363,7 @@ const { initContact }=modules['contact'];
 const { initGallery }=modules['editorial'];
 const { initVisualLab }=modules['visual-lab'];
 const { initPersonal }=modules['personal'];
+const { initStudio }=modules['studio'];
 
 const features = [
   ['preferences', initPreferences],
@@ -1324,6 +1376,7 @@ const features = [
   ['visual lab', initVisualLab],
   ['native gallery', initGallery],
   ['personal gallery and portrait', initPersonal],
+  ['studio interactions', initStudio],
 ];
 
 features.forEach(([name, initialize]) => {

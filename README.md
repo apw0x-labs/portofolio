@@ -1,78 +1,145 @@
-# CODE × TRACK V5 — Personal Portfolio
+# CODE × TRACK V6
 
-Portofolio Abdilah Panca Wiradhika, berbasis source repository Portofolio yang dilampirkan. Identitas warna hitam dan acid lime serta motion V4 dipertahankan. V5 menampilkan portrait besar, galeri aktivitas, dokumentasi kecil pada timeline, dan pengelolaan konten terpusat.
+Portofolio Abdilah Panca Wiradhika. Warna hitam dan lime dipertahankan, dengan komposisi baru, foto profil transparan, dan interaksi untuk menjelajahi karya serta dokumentasi.
 
-## Preview dan pemakaian
+**Paket siap diunggah ke GitHub Pages.** HTML, CSS, gambar, dan JavaScript hasil build sudah disertakan. Tidak perlu npm, server aplikasi, atau CDN. Foto profil memakai berkas WebP yang diberikan, tanpa menggambar ulang wajah atau mengubah pikselnya.
 
-Ekstrak seluruh ZIP. Buka folder berisi `index.html` di VS Code. Untuk preview yang disarankan (Windows):
+## Preview di komputer
+
+Ekstrak ZIP, buka folder yang langsung berisi `index.html` dan `assets/` di VS Code, lalu jalankan:
 
 ```powershell
 py -m http.server 8000
 ```
 
-Buka http://localhost:8000/. Di macOS/Linux gunakan `python3 -m http.server 8000`. File HTML dan bundle JavaScript juga disiapkan untuk preview lokal tanpa framework, tetapi beberapa kemampuan browser seperti clipboard mungkin dibatasi pada file lokal. Tidak perlu npm, CDN, backend, atau build untuk menjalankan paket yang sudah jadi.
+Buka `http://localhost:8000/`. Pada macOS/Linux, gunakan `python3` sebagai pengganti `py`. File HTML juga dapat dibuka langsung, tetapi localhost lebih sesuai untuk memeriksa navigasi dan clipboard.
 
-Di hero, tombol Foto: ON/OFF menampilkan atau menyembunyikan portrait. Track dan Code mengganti animasi Canvas. Sistem menghormati pengaturan reduced motion pada OS dan tombol Motion aktif/dikurangi. Foto dokumentasi dapat dibuka dalam dialog, dinavigasi dengan tombol, tombol panah, serta geser pada layar sentuh. Escape menutup dialog. Foto asli tidak diubah.
+Foto dan konten utama tetap tersedia jika JavaScript dimatikan. Galeri, pencarian, filter, dialog, dan gerakan memerlukan JavaScript. Track/Code mengganti visual pembuka, Foto menampilkan atau menyembunyikan portrait, dan kontrol Motion mengatur gerakan. Galeri dokumentasi dapat digeser atau dijelajahi dengan tombol Sebelumnya/Berikutnya. Pilih foto untuk memperbesar; tombol panah berpindah foto, Escape menutup dialog. Preferensi reduced motion tetap dihormati.
 
-## Cara memperbarui konten
+## Upload ke repository yang sama
 
-Sumber utama: `assets/data/content.json`. Edit di VS Code, lalu jalankan perintah ini setiap selesai mengubah data, menambah gambar, atau mengubah modul JS:
+Repository: `https://github.com/apw0x-labs/Portofolio`  
+Website: `https://apw0x-labs.github.io/Portofolio/`
+
+Gunakan repository yang sudah ada. **Salin isi folder paket**, bukan ZIP atau folder pembungkusnya, ke folder repository lokal. Struktur akhirnya:
+
+```text
+Portofolio/
+  index.html
+  karya.html
+  proyek-inventa.html
+  proyek-libconnect.html
+  404.html
+  .nojekyll
+  assets/
+  tools/
+```
+
+### Jika sudah punya clone lokal
+
+Sebelum menyalin paket, periksa keadaan repository:
+
+```powershell
+git status
+```
+
+Jika ada perubahan lokal yang perlu disimpan, commit perubahan itu terlebih dahulu. Setelah working tree bersih, ambil perubahan terbaru:
+
+```powershell
+git pull --rebase origin main
+```
+
+Jika muncul konflik, selesaikan file yang ditandai dan jalankan `git rebase --continue` sebelum melanjutkan. Setelah sinkron, salin seluruh isi paket V6 ke root repository, timpa file lama, dan pertahankan folder `.git`.
+
+Paket yang belum diedit lagi sudah siap di-commit:
+
+```powershell
+git add .
+git commit -m "Update CODE TRACK V6"
+git push origin main
+```
+
+Jika push ditolak karena ada commit baru di GitHub, jalankan `git pull --rebase origin main` setelah perubahan lokal sudah di-commit, selesaikan konflik jika ada, lalu ulangi push. Jangan menghapus repository atau memakai force push.
+
+### Jika belum punya clone lokal
+
+Di lokasi baru yang belum berisi folder bernama `Portofolio`, jalankan:
+
+```powershell
+git clone https://github.com/apw0x-labs/Portofolio.git
+cd Portofolio
+```
+
+Salin isi paket ke clone tersebut, lalu gunakan perintah commit dan push di atas. Alternatifnya, gunakan **Add file → Upload files** di GitHub untuk mengunggah isi paket ke root repository.
+
+Pada **Settings → Pages**, pastikan sumber publikasi memakai branch `main` dan folder `/(root)` jika repository memakai deployment dari branch. Periksa hasil deployment di **Actions**, lalu buka website. GitHub Pages menyajikan hasil build dari repository; tidak menjalankan Python untuk paket ini.
+
+## Mengganti foto tanpa masalah versi lama
+
+Foto profil berada di `assets/images/profile/profile.webp`, digunakan pada bagian pembuka dan identitas kontak. Timpa dengan WebP yang benar-benar memiliki transparansi. Mengganti ekstensi JPG menjadi WebP tidak membuat latarnya transparan.
+
+Setelah mengganti foto, CSS, JavaScript, atau data, jalankan:
 
 ```powershell
 py tools/build-local.py
 ```
 
-Pada macOS/Linux gunakan `python3 tools/build-local.py`. Python 3.9+ diperlukan untuk build lokal; tidak membutuhkan paket eksternal. Script memanggil `tools/build-content.py` untuk menghasilkan bagian HTML statis dan `assets/js/data.js`, lalu membundel modul ke `assets/js/site.bundle.js`. Jangan edit data.js, site.bundle.js, atau isi antara komentar `V5:...:START/END` secara manual karena build berikutnya akan menimpanya. Jangan hapus komentar penanda. Konten profil, galeri, timeline, dan sertifikat tetap tersedia dalam HTML hasil build meskipun JS mati.
+Build memberi setiap aset versi berdasarkan **isi berkas**. Jika foto diganti walaupun namanya sama, URL gambar hasil build berubah otomatis. URL CSS dan JavaScript juga diperbarui. Commit dan unggah hasil build bersama aset yang diganti.
 
-## Penempatan foto
+**Di `assets/data/content.json`, tetap gunakan path polos:**
 
-Enam foto dari ZIP sudah dipakai: satu portrait, tiga foto aksi, dua dokumentasi kompetisi. Seluruh file asli dipertahankan tanpa pengubahan piksel. Tiga sertifikat dan CV yang sudah ada juga dipertahankan.
+```json
+"photo": "assets/images/profile/profile.webp"
+```
 
-| Folder/file | Status / penggunaan |
-|---|---|
-| `assets/images/profile/profile.webp` | Hero dan avatar kontak |
-| `assets/images/athletics/training-01.webp` s.d. `training-03.webp` | Galeri aktivitas pada Tentang |
-| `assets/images/athletics/sea-youth-2023.webp` | Thumbnail timeline 2023 |
-| `assets/images/athletics/asg-2024.webp` | Thumbnail timeline 2024 |
-| `assets/images/campus/campus-01.webp`, `campus-02.webp` | Slot galeri kampus; opsional |
-| `assets/images/campus/generator-2026.webp`, `forsa-2026.webp` | Slot dokumentasi organisasi; opsional |
-| `assets/images/projects/inventa-01.webp` s.d. `inventa-03.webp` | Slot screenshot Inventa; opsional |
-| `assets/images/projects/libconnect-01.webp` s.d. `libconnect-03.webp` | Slot screenshot LibConnect; opsional |
-| `assets/images/projects/atletik-tracker-01.webp` s.d. `atletik-tracker-03.webp` | Slot screenshot Atletik Tracker Pro; opsional |
-| `assets/images/cv.jpg` | Tautan Lihat CV di kontak |
+Jangan menambahkan `?v=2` pada nilai JSON. Validator path lokal menolak query tersebut. Akhiran versi hanya dibuat pada HTML dan data runtime. Cara lama menambahkan query langsung ke `photo` tidak cocok dengan generator proyek ini.
 
-Untuk slot opsional di atas, cukup masukkan foto asli dengan nama yang sama, lalu jalankan build. Foto akan muncul saat berkas ada; tidak ada kotak kosong saat belum tersedia. Ganti caption di JSON agar sesuai isi foto. Screenshot baru ditambahkan sebagai galeri asli, bukan diberi label ilustrasi; ilustrasi lama tetap dipertahankan. Untuk dokumentasi lain, tambahkan objek baru di array `gallery`:
+Jika foto sudah benar di repository tetapi halaman masih lama, pastikan commit terbaru selesai dideploy dan hasil build ikut diunggah, kemudian muat ulang penuh halaman. Build tidak memaksa tab yang masih memuat HTML lama untuk memperbarui dirinya sendiri.
+
+## Tempat foto lainnya
+
+| Berkas atau folder | Penggunaan |
+| --- | --- |
+| `assets/images/athletics/training-01.webp` sampai `training-03.webp` | Galeri aktivitas |
+| `assets/images/athletics/sea-youth-2023.webp` | Dokumentasi pengalaman 2023 |
+| `assets/images/athletics/asg-2024.webp` | Dokumentasi pengalaman 2024 |
+| `assets/images/campus/` | Foto kampus dan organisasi; opsional |
+| `assets/images/projects/` | Screenshot proyek; opsional |
+| `assets/images/certificate-*.jpg` | Dokumen sertifikat |
+| `assets/images/cv.jpg` | CV; dapat diganti PDF dengan path JSON yang sesuai |
+
+Foto kampus dan screenshot yang belum tersedia tidak dibuat menjadi kotak kosong. Nama slot dapat dilihat pada array `gallery` dan `projects` di JSON. Tambahkan foto dengan nama tersebut, ubah caption agar sesuai, lalu jalankan build.
+
+Untuk dokumentasi lain, tambahkan objek pada array `gallery`:
 
 ```json
 {
   "image": "assets/images/campus/kegiatan-baru.webp",
-  "title": "Judul dokumentasi yang sesuai",
+  "title": "Nama kegiatan sebenarnya",
   "category": "Kampus"
 }
 ```
 
-Gunakan nama file huruf kecil, tanpa spasi. Format foto WebP/JPG/PNG. Jangan mengunggah screenshot berisi data pribadi orang lain. Untuk sertifikat, jaga keterbacaan teks.
-
 ## Menambah pengalaman
 
-Di `content.json`, cari array `experiences`. Tambahkan objek (letakkan koma di antara objek, bukan setelah objek terakhir):
+Di `assets/data/content.json`, tambahkan objek pada array `experiences`. Beri koma di antara objek, tanpa koma setelah objek terakhir:
 
 ```json
 {
   "year": "2027",
   "category": "campus",
   "label": "Organisasi",
-  "title": "Nama kegiatan nyata",
-  "description": "Peran dan kontribusi sesuai pengalaman sebenarnya.",
+  "title": "Nama kegiatan sebenarnya",
+  "description": "Peran dan kontribusi yang ingin diceritakan.",
   "photo": "assets/images/campus/kegiatan-baru.webp"
 }
 ```
 
-Gunakan `athletics` untuk kompetisi/olahraga, `campus` untuk pendidikan/organisasi/kegiatan kampus. Isi `photo` dengan string kosong jika belum ada. Tahun hanya contoh. Entri diurutkan menurut tahun, jumlah dan filter diperbarui otomatis, serta judul ditambahkan ke pencarian Ctrl+K. Angka 14,44 m tetap merupakan konteks SEA Youth 2023, bukan rekor terkini atau personal best.
+Tahun di atas hanya contoh. Kategori menerima `campus` atau `athletics`. Gunakan `"photo": ""` jika belum ada dokumentasi. Build mengurutkan perjalanan menurut tahun dan memperbarui jumlah, filter, serta pencarian. Hasil 14,44 m tetap ditulis sebagai keterangan SEA Youth 2023, tanpa menjadikannya klaim personal best.
 
 ## Menambah sertifikat
 
-Masukkan gambar dokumen ke `assets/images/`, misalnya `certificate-baru.jpg`. Pada array `certificates`, tambahkan objek:
+Masukkan gambar sertifikat ke `assets/images/`, lalu tambahkan objek pada array `certificates`:
 
 ```json
 {
@@ -82,60 +149,30 @@ Masukkan gambar dokumen ke `assets/images/`, misalnya `certificate-baru.jpg`. Pa
   "shortIssuer": "Nama penerbit singkat",
   "date": "2027-01-01",
   "dateLabel": "1 Januari 2027",
-  "description": "Konteks sertifikat sebenarnya.",
+  "description": "Keterangan singkat sertifikat.",
   "image": "assets/images/certificate-baru.jpg",
   "verifyUrl": ""
 }
 ```
 
-ID harus unik (huruf kecil, angka, tanda hubung). Gunakan tanggal sebenarnya. Isi URL verifikasi resmi apabila tersedia. Build akan membuat kartu, metadata lightbox, galeri, serta entri pencarian. Jika file dokumen belum ada, kartu tidak dibuat dan build memberi catatan. Tidak perlu mengedit HTML kartu secara manual.
+Ganti contoh dengan data sebenarnya. ID harus unik, memakai huruf kecil, angka, dan tanda hubung. Isi `verifyUrl` dengan URL resmi jika tersedia. Setelah build, kartu, pratinjau dokumen, dan pencarian diperbarui. Jika gambar belum ada, kartu tidak ditampilkan dan build memberi catatan.
 
-## Menambah proyek
+## Proyek dan kontak
 
-Array `projects` berisi data pencarian, kategori, URL, dan screenshot. Tiga proyek awal menggunakan showcase khusus yang tetap dipertahankan di HTML. Untuk menambah proyek keempat atau berikutnya, isi objek seperti contoh ini (ganti URL dan semua data contoh):
+Array `projects` menerima kategori `web` atau `mobile`. Proyek baru memerlukan `id` unik, `title`, `summary`, array `technologies`, serta `href` yang menunjuk halaman lokal yang ada atau URL web. Gunakan string kosong untuk `demo` dan `repository` yang belum tersedia. Isi `screenshots` dengan objek `image` dan `title`, atau array kosong.
 
-```json
-{
-  "id": "proyek-baru",
-  "title": "Nama proyek baru",
-  "category": "web",
-  "summary": "Deskripsi sesuai karya sebenarnya.",
-  "technologies": ["HTML", "CSS", "JavaScript"],
-  "href": "https://example.com/",
-  "demo": "",
-  "repository": "",
-  "screenshots": []
-}
-```
+Proyek tambahan mendapat kartu dan entri pencarian otomatis. Tiga proyek awal memiliki showcase HTML khusus; perubahan narasinya perlu diselaraskan pada halaman terkait. Jangan menghapus ID ketiganya tanpa menyesuaikan markup. Narasi tentang diri dan akademik masih diedit pada HTML.
 
-Kategori `web` atau `mobile`. `href` wajib merupakan halaman yang ada atau URL web nyata. Kartu generik baru otomatis dibuat di beranda, katalog dan Ctrl+K. Jika membutuhkan halaman detail khusus, buat HTML tersendiri dan masukkan path ke `href`. Tambahkan screenshot sebagai objek `{"image": "assets/images/projects/proyek-baru-01.webp", "title": "Tampilan aplikasi"}` dalam `screenshots`. Untuk tiga proyek awal, judul/deskripsi showcase dan halaman detail tetap merupakan HTML khusus; perubahan narasinya perlu diselaraskan manual. Jangan hapus ID tiga proyek awal tanpa mengubah markup terkait. Informasi akademik dan narasi About masih ditulis di HTML. Sistem terpusat ini bukan CMS dengan editor visual atau database.
+Pada `siteConfig`, isi `email`, `cv`, dan `socials` sesuai kebutuhan. Tautan sosial memerlukan URL lengkap. LinkedIn yang masih berisi nama saja tidak ditampilkan; GitHub masih belum diisi. Penyusun pesan menyiapkan teks, membuka aplikasi email, atau menyalin pesan; tidak mengirim otomatis.
 
-## Kontak, foto profil, dan CV
+## Aturan build
 
-Pada `siteConfig` di JSON: `photo` menunjuk file portrait; `email` untuk tautan mailto di penyusun pesan; `cv` menerima file gambar atau PDF yang benar-benar ada; `socials` menerima URL lengkap `https://...`. Instagram sudah memakai URL berdasarkan handle yang kamu isi. LinkedIn masih berupa nama (bukan URL), sehingga tidak ditampilkan; GitHub masih kosong. Ganti dengan tautan profilmu sendiri. CV gambar kini dibuka di tab baru dengan tombol Lihat CV. Periksa data pribadi dalam CV sebelum dipublikasikan. Pesan tetap disusun/disalin di browser; bukan pengiriman otomatis.
-
-## Deployment ke repository yang sudah ada
-
-Repository: `https://github.com/apw0x-labs/Portofolio`  
-Alamat Pages: `https://apw0x-labs.github.io/Portofolio/`
-
-Tidak perlu membuat repository baru atau mengubah alamat website. Backup perubahan yang belum di-commit. Di folder repository lokal yang benar, salin **isi** folder V5 (bukan file ZIP atau folder pembungkusnya) ke root repository, timpa file versi lama, tetapi jangan hapus folder `.git`. Pastikan `index.html`, `.nojekyll`, `assets/`, `tools/`, dan seluruh HTML berada di root. Jika menggunakan browser GitHub, unggah seluruh file/folder yang berubah dan commit di main; hindari struktur folder ganda.
-
-Cara terminal jika sudah memiliki repository lokal:
+Python 3.9 atau lebih baru, hanya standard library. Jalankan perintah yang sama setiap kali konten atau aset berubah:
 
 ```powershell
-git status
-git remote -v
 py tools/build-local.py
-git add .
-git commit -m "Upgrade CODE TRACK V5 - personal portfolio"
-git push origin main
 ```
 
-Jika belum memiliki clone lokal, jalankan `git clone https://github.com/apw0x-labs/Portofolio.git`, kemudian salin isi paket ke folder clone dan jalankan perintah di atas. Pastikan remote mengarah ke repository milikmu dan branch yang dipakai memang `main`. Jika ada konflik atau perubahan remote, selaraskan terlebih dahulu; jangan menggunakan force push. Aktifkan/pastikan Settings → Pages → Deploy from a branch → main → /(root). Periksa Actions, buka Pages saat deployment selesai, lalu Ctrl+F5 agar cache tidak menampilkan V4. V5 menambahkan query versi pada bundle/CSS personal untuk membantu mencegah cache lama.
+Build menghasilkan bagian HTML bertanda `V5:...:START/END`, `assets/js/data.js`, dan `assets/js/site.bundle.js`, lalu memperbarui versi URL aset. Penanda V5 sengaja dipertahankan agar data lama tetap kompatibel. Jangan mengedit hasil generate atau menghapus penandanya; edit JSON dan modul sumber.
 
-Update berikutnya: edit JSON, tambahkan foto, jalankan build, uji di localhost, commit dan push ke repository yang sama. GitHub Pages menggunakan file HTML/CSS/JS yang sudah dihasilkan, bukan menjalankan script Python saat deployment.
-
-## Catatan pengujian dan keterbatasan
-
-Lihat `PENGUJIAN.md`. Dokumen versi lama disimpan dalam `docs/`. Tidak ada perubahan langsung ke repository atau deployment live oleh pembuat paket. Pemeriksaan browser di lingkungan ini memakai HTML/CSS/JS asli dengan aset lokal disisipkan secara offline karena navigasi localhost/HTTP diblokir. Uji alamat publik setelah mengunggahnya.
+Lihat `UPDATE-V6.md` untuk ringkasan perubahan dan `PENGUJIAN.md` untuk pemeriksaan paket. File ZIP tidak mengubah website publik sebelum diunggah ke repository dan dideploy.
